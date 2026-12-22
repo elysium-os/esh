@@ -606,13 +606,20 @@ bool eshd_bytes_eq_str(eshd_bytes bytes, const char *str) {
 
 int eshd_bytes_eq_str_index(eshd_bytes bytes, size_t string_index, const char *str) {
     size_t offset;
-    if(eshd_bytes_str_offset(bytes, string_index, &offset)) return -1;
+    if(!eshd_bytes_str_offset(bytes, string_index, &offset)) return -1;
+
+    const char *string = (const char *) bytes.ptr + offset;
+    size_t max_length = bytes.length - offset;
+
+    size_t string_length = 0;
+    while(string_length < max_length && string[string_length] != '\0') string_length++;
+    if(string_length == max_length) return 0;
 
     size_t str_length = eshd_strlen(str);
-    if(bytes.length - offset != str_length + 1) return 0;
+    if(string_length != str_length) return 0;
     if(str_length == 0) return 1;
 
-    return (eshd_strncmp(bytes.ptr + offset, str, str_length) == 0) ? 1 : 0;
+    return (eshd_strncmp(string, str, str_length) == 0) ? 1 : 0;
 }
 
 
