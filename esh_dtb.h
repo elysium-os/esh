@@ -554,7 +554,7 @@ bool eshd_find_next_compatible(eshd_dtb *dtb, eshd_node current, const char *str
         eshd_bytes compatible_bytes = eshd_prop_value(dtb, compatible_prop);
         for(int i = 0, res = 0; res != -1; i++) {
             res = eshd_bytes_eq_str_index(compatible_bytes, i, str);
-            if(res == 0) continue;
+            if(res != 1) continue;
 
             *node = current;
             return true;
