@@ -67,6 +67,8 @@ bool eshd_bytes_extract_u32(eshd_bytes bytes, size_t index, uint32_t *value);
 
 bool eshd_string_eq(eshd_string string, const char *str);
 bool eshd_bytes_eq_str(eshd_bytes bytes, const char *str);
+bool eshd_bytes_starts_with_str(eshd_bytes bytes, const char *str);
+bool eshd_bytes_ends_with_str(eshd_bytes bytes, const char *str);
 int eshd_bytes_eq_str_index(eshd_bytes bytes, size_t string_index, const char *str);
 
 #ifdef ESH_DTB_IMPL
@@ -216,6 +218,16 @@ static size_t eshd_strlen(const char *str) {
     const char *p = str;
     while(*p != '\0') p++;
     return (size_t) (p - str);
+}
+
+static bool eshd_bytes_strlen(eshd_bytes bytes, size_t *length) {
+    const char *str = bytes.ptr;
+    for(size_t i = 0; i < bytes.length; i++) {
+        if(str[i] != '\0') continue;
+        *length = i;
+        return true;
+    }
+    return false;
 }
 
 // ========== INIT ==========
@@ -602,6 +614,26 @@ bool eshd_bytes_eq_str(eshd_bytes bytes, const char *str) {
     if(str_length == 0) return true;
 
     return eshd_strncmp(bytes.ptr, str, str_length) == 0;
+}
+
+bool eshd_bytes_starts_with_str(eshd_bytes bytes, const char *str) {
+    size_t string_length;
+    if(!eshd_bytes_strlen(bytes, &string_length)) return false;
+
+    size_t str_length = eshd_strlen(str);
+    if(str_length > string_length) return false;
+
+    return eshd_strncmp(bytes.ptr, str, str_length) == 0;
+}
+
+bool eshd_bytes_ends_with_str(eshd_bytes bytes, const char *str) {
+    size_t string_length;
+    if(!eshd_bytes_strlen(bytes, &string_length)) return false;
+
+    size_t str_length = eshd_strlen(str);
+    if(str_length > string_length) return false;
+
+    return eshd_strncmp((const char *) bytes.ptr + (string_length - str_length), str, str_length) == 0;
 }
 
 int eshd_bytes_eq_str_index(eshd_bytes bytes, size_t string_index, const char *str) {
